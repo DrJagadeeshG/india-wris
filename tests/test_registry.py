@@ -42,3 +42,17 @@ def test_get_dataset_unknown_raises():
     import pytest
     with pytest.raises(KeyError):
         get_dataset("nope")
+
+
+def test_suspended_sediment_path_has_trailing_space():
+    # WRIS API quirk: the live endpoint has a trailing space — verified against
+    # https://indiawris.gov.in/v3/api-docs. Removing it returns 404.
+    assert get_dataset("suspended-sediment").path == "/Dataset/Suspended Sediment "
+    assert get_dataset("suspended-sediment-basin").path == "/Dataset/Basin/Suspended Sediment "
+
+
+def test_basin_river_water_level_has_no_space():
+    # WRIS API quirk: basin uses "River WaterLevel" (no space) while admin
+    # uses "River Water Level" (with space).
+    assert get_dataset("river-water-level").path == "/Dataset/River Water Level"
+    assert get_dataset("river-water-level-basin").path == "/Dataset/Basin/River WaterLevel"
