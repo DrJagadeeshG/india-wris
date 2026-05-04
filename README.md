@@ -70,6 +70,45 @@ wris status
 
 JSON files land under `./data/raw/<dataset-slug>/<state>/` (or `./data/raw/<dataset-slug>/<basin>/` for basin hierarchy). Re-running the same command resumes — already-collected (location, agency, date-range) tuples are skipped.
 
+## AI features (optional)
+
+`india-wris` ships with optional AI-assisted commands powered by [LiteLLM](https://github.com/BerriAI/litellm), which means **any provider works** — OpenAI, Anthropic Claude, Google Gemini, Groq, Mistral, Together, Cohere, Bedrock, Azure, or a local Ollama. You bring your own key.
+
+```bash
+pip install india-wris[ai]
+```
+
+Then in `.env`:
+
+```bash
+AI_PROVIDER=anthropic           # openai | anthropic | gemini | groq | ...
+AI_MODEL=claude-haiku-4-5-20251001
+AI_API_KEY=sk-ant-...
+```
+
+Verify it works:
+
+```bash
+wris ai-test                    # smoke-tests your provider+model+key
+```
+
+### Natural-language location resolver
+
+Type queries the way you think them; the resolver maps them to exact WRIS params using a fast-path alias dictionary (Bangalore→Bengaluru Urban, Bombay→Mumbai City, Mysore→Mysuru, …) plus an AI fallback for everything ambiguous.
+
+```bash
+wris resolve "groundwater data for Bangalore"
+# → dataset_slug=groundwater-level, geo=Karnataka, sub_geo=Bengaluru Urban
+
+wris resolve "rainfall in Krishna basin tributary Bhima last year"
+# → dataset_slug=rainfall-basin, geo=Krishna, sub_geo=Bhima, dates from "last year"
+
+wris resolve "soil moisture near Mysore" --as-collect-args
+# → wris collect soil-moisture --state "Karnataka" --district "Mysuru"
+```
+
+The fast path is always tried first (free, instant). AI is only called when the fast path can't resolve everything — keeps your token spend close to zero. Use `--no-ai` to force fast-path-only.
+
 ## Configuration
 
 Copy `.env.example` to `.env` and adjust:

@@ -25,6 +25,10 @@ class Config:
     retry_delay: float = 5.0
     page_size: int = 1000
     data_dir: Path = Path("./data")
+    # AI features (optional)
+    ai_provider: str | None = None
+    ai_model: str | None = None
+    ai_api_key: str | None = None
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -38,4 +42,7 @@ class Config:
             retry_delay=float(os.getenv("WRIS_RETRY_DELAY", "5")),
             page_size=int(os.getenv("WRIS_PAGE_SIZE", "1000")),
             data_dir=Path(os.getenv("WRIS_DATA_DIR", "./data")),
+            ai_provider=os.getenv("AI_PROVIDER") or None,
+            ai_model=os.getenv("AI_MODEL") or None,
+            ai_api_key=os.getenv("AI_API_KEY") or None,
         )

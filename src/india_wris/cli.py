@@ -171,6 +171,61 @@ def list_basins_cmd() -> None:
     console.print("\n[dim]No tributary seed data yet — pass --tributary NAME.[/dim]")
 
 
+@app.command("ai-test")
+def ai_test_cmd() -> None:
+    """Verify your AI provider/model/key are configured correctly."""
+    try:
+        from india_wris.ai import AIClient
+        ai = AIClient()
+        reply = ai.test()
+        console.print(f"[green]OK[/green] — provider={ai.config.ai_provider} model={ai.config.ai_model}")
+        console.print(f"Reply: [bold]{reply.strip()}[/bold]")
+    except Exception as exc:
+        console.print(f"[red]FAIL[/red]: {exc}")
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def resolve(
+    text: str = typer.Argument(..., help='Natural-language query, e.g. "rainfall in Pune last year".'),
+    no_ai: bool = typer.Option(False, "--no-ai", help="Skip AI fallback; alias/fuzzy only."),
+    as_collect_args: bool = typer.Option(
+        False, "--as-collect-args",
+        help="Print a `wris collect ...` shell command for the resolved query.",
+    ),
+) -> None:
+    """Resolve a free-text query into exact WRIS parameters."""
+    from india_wris.resolver import resolve as resolve_fn
+    try:
+        rq = resolve_fn(text, use_ai=not no_ai)
+    except Exception as exc:
+        console.print(f"[red]Could not resolve:[/red] {exc}")
+        raise typer.Exit(code=1)
+
+    if as_collect_args:
+        if rq.hierarchy == "admin":
+            cmd = (
+                f'wris collect {rq.dataset_slug} '
+                f'--state "{rq.geo}" --district "{rq.sub_geo}"'
+            )
+        else:
+            cmd = (
+                f'wris collect {rq.dataset_slug} '
+                f'--basin "{rq.geo}" --tributary "{rq.sub_geo}"'
+            )
+        if rq.start_date and rq.end_date:
+            cmd += f' --from {rq.start_date} --to {rq.end_date}'
+        console.print(cmd)
+        return
+
+    table = Table(title="Resolved query")
+    table.add_column("Field", style="cyan")
+    table.add_column("Value")
+    for k, v in rq.to_dict().items():
+        table.add_row(k, str(v) if v is not None else "[dim]—[/dim]")
+    console.print(table)
+
+
 @app.command("test-endpoints")
 def test_endpoints_cmd(
     dataset: str = typer.Option(None, "--dataset", help="Probe one dataset slug only."),
