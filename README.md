@@ -72,7 +72,28 @@ JSON files land under `./data/raw/<dataset-slug>/<state>/` (or `./data/raw/<data
 
 ## AI features (optional)
 
-`india-wris` ships with optional AI-assisted commands powered by [LiteLLM](https://github.com/BerriAI/litellm), which means **any provider works** — OpenAI, Anthropic Claude, Google Gemini, Groq, Mistral, Together, Cohere, Bedrock, Azure, or a local Ollama. You bring your own key.
+`india-wris` ships with optional AI-assisted commands powered by [LiteLLM](https://github.com/BerriAI/litellm), which means **any provider works** — OpenAI, Anthropic Claude, Google Gemini, Groq, Mistral, Together, Cohere, Bedrock, Azure, or a local Ollama.
+
+> **🔑 Bring your own key — every user supplies their own.**
+> Nothing in this repo or on PyPI ships with credentials. You install, sign up with any AI provider, and drop *your* key into *your* local `.env`. The maintainers never see, store, or pay for your AI usage.
+
+### Free / cheap provider options
+
+You don't need a paid plan to use the AI features. Common starting points:
+
+| Provider | Cost | How to get a key |
+|----------|------|------------------|
+| **Google Gemini** | Generous free tier (15 req/min, ~1500/day on Gemini Flash) | [aistudio.google.com](https://aistudio.google.com/apikey) |
+| **Groq** | Free with rate limits, fastest inference | [console.groq.com](https://console.groq.com/keys) |
+| **Ollama (local)** | $0, no key, runs on your laptop | [ollama.com](https://ollama.com/) — install + `ollama pull llama3.2` |
+| **OpenAI** | Pay-as-you-go, $5 starter credit | [platform.openai.com](https://platform.openai.com/api-keys) |
+| **Anthropic Claude** | Pay-as-you-go, free trial credits | [console.anthropic.com](https://console.anthropic.com/) |
+
+The resolver only calls AI when its fast path (alias dict + fuzzy match) can't resolve a query — so for most users, AI cost is effectively zero even on paid plans. Pass `--no-ai` to disable AI entirely.
+
+> Step-by-step video walkthrough for OpenAI / Anthropic / Google AI keys: [youtube.com/watch?v=7l41QHBYbnw](https://m.youtube.com/watch?v=7l41QHBYbnw)
+
+### Setup
 
 ```bash
 pip install india-wris[ai]
