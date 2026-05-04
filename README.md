@@ -17,17 +17,28 @@ Covers **all 27 official WRIS dataset endpoints** across both the administrative
 
 ## Install
 
+`india-wris` isn't on PyPI yet (coming with v0.2). Until then, install directly from GitHub:
+
 ```bash
-pip install india-wris
+pip install git+https://github.com/DrJagadeeshG/india-wris.git
 ```
 
-Or from source:
+Or clone and install editable for development:
 
 ```bash
 git clone https://github.com/DrJagadeeshG/india-wris.git
 cd india-wris
-pip install -e .
+pip install -e ".[dev]"
 ```
+
+Verify the install:
+
+```bash
+wris --help
+wris list-datasets   # should list all 27 endpoints
+```
+
+Requires Python 3.9+.
 
 ## Quickstart
 
@@ -35,18 +46,29 @@ pip install -e .
 # 1. List every dataset the WRIS API exposes
 wris list-datasets
 
-# 2. Collect groundwater levels for one district
+# 2. Probe each endpoint to see which ones currently return data
+#    (best first command to run after install — catches network issues
+#    and shows you which dataset / agency / location combos work today)
+wris test-endpoints
+
+# 3. Collect groundwater levels for one district
 wris collect groundwater-level \
   --state Karnataka --district "Bengaluru Urban" \
   --from 2020-01-01 --to 2025-12-31
 
-# 3. Collect rainfall for a whole state, all districts, default agency (IMD)
+# 4. Collect rainfall for a whole state, all districts (default agency CWC)
 wris collect rainfall --state Maharashtra --all-districts \
   --from 2024-01-01 --to 2024-12-31
 
-# 4. Show progress / resume
+# 5. Collect from the basin hierarchy
+wris collect rainfall-basin --basin Krishna --tributary Bhima \
+  --from 2024-01-01 --to 2024-12-31
+
+# 6. Show progress / resume
 wris status
 ```
+
+JSON files land under `./data/raw/<dataset-slug>/<state>/` (or `./data/raw/<dataset-slug>/<basin>/` for basin hierarchy). Re-running the same command resumes — already-collected (location, agency, date-range) tuples are skipped.
 
 ## Configuration
 
@@ -62,24 +84,28 @@ Copy `.env.example` to `.env` and adjust:
 
 ## Datasets
 
-| Slug | Path | Hierarchy | Default agency |
-|------|------|-----------|----------------|
-| `groundwater-level` | `/Dataset/Ground Water Level` | admin | CGWB |
-| `rainfall` | `/Dataset/RainFall` | admin | IMD |
-| `temperature` | `/Dataset/Temperature` | admin | IMD |
-| `relative-humidity` | `/Dataset/Relative Humidity` | admin | IMD |
-| `wind-direction` | `/Dataset/Wind Direction` | admin | IMD |
-| `snowfall` | `/Dataset/SnowFall` | admin | IMD |
-| `atmospheric-pressure` | `/Dataset/Atmospheric Pressure` | admin | IMD |
-| `solar-radiation` | `/Dataset/Solar Radiation` | admin | IMD |
-| `evapotranspiration` | `/Dataset/Evapo Transpiration` | admin | IMD-NHP |
-| `soil-moisture` | `/Dataset/Soil Moisture` | admin | IMD-NHP |
-| `river-water-level` | `/Dataset/River Water Level` | admin | CWC |
-| `river-water-discharge` | `/Dataset/River Water Discharge` | admin | CWC |
-| `suspended-sediment` | `/Dataset/Suspended Sediment` | admin | CWC |
-| `reservoir` | `/Dataset/Reservoir` | admin | CWC |
+Run `wris list-datasets` to see the full live registry. Snapshot:
 
-The same 13 parameters (everything except `groundwater-level`) are also available on the basin hierarchy with slugs suffixed `-basin` — e.g. `rainfall-basin`, `reservoir-basin`. They take `--basin` and `--tributary` instead of `--state` and `--district`.
+| Slug | Path | Default agencies |
+|------|------|------------------|
+| `groundwater-level` | `/Dataset/Ground Water Level` | CGWB |
+| `rainfall` | `/Dataset/RainFall` | CWC, IMD |
+| `temperature` | `/Dataset/Temperature` | CWC, IMD |
+| `relative-humidity` | `/Dataset/Relative Humidity` | CWC, IMD |
+| `wind-direction` | `/Dataset/Wind Direction` | CWC, IMD |
+| `snowfall` | `/Dataset/SnowFall` | CWC, IMD |
+| `atmospheric-pressure` | `/Dataset/Atmospheric Pressure` | CWC, IMD |
+| `solar-radiation` | `/Dataset/Solar Radiation` | CWC, IMD |
+| `evapotranspiration` | `/Dataset/Evapo Transpiration` | IMD-NHP |
+| `soil-moisture` | `/Dataset/Soil Moisture` | IMD-NHP |
+| `river-water-level` | `/Dataset/River Water Level` | CWC |
+| `river-water-discharge` | `/Dataset/River Water Discharge` | CWC |
+| `suspended-sediment` | `/Dataset/Suspended Sediment ` | CWC |
+| `reservoir` | `/Dataset/Reservoir` | CWC |
+
+The same 13 parameters (everything except `groundwater-level`) are also available on the **basin hierarchy** with slugs suffixed `-basin` — e.g. `rainfall-basin`, `reservoir-basin`. They take `--basin` and `--tributary` instead of `--state` and `--district`.
+
+> The default agencies are best-effort starting points. WRIS data availability varies by station-set and time range — use `wris test-endpoints` to confirm what currently has data, and override with `--agency <NAME>` (repeatable) when needed.
 
 ## Polite use
 
