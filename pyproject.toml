@@ -9,7 +9,7 @@ description = "Python client and CLI for the India Water Resources Information S
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.9"
-authors = [{ name = "India-WRIS contributors" }]
+authors = [{ name = "Jagadeesh G", email = "jagadeesh@smartbhujal.com" }]
 keywords = ["india", "wris", "water", "hydrology", "groundwater", "rainfall", "reservoir", "api", "cli"]
 classifiers = [
     "Development Status :: 3 - Alpha",
