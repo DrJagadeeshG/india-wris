@@ -7,7 +7,6 @@ import logging
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from pathlib import Path
 from typing import Iterable
 
 from india_wris.client import WrisClient
@@ -104,8 +103,16 @@ class Collector:
                 data = self.client.post_dataset(self.dataset.path, params)
 
                 if not data or not data.get("data"):
-                    self.stats.failed += int(data is None)
-                    self.stats.successful += int(data is not None)
+                    if data is None:
+                        self.stats.failed += 1
+                    else:
+                        self.stats.successful += 1
+                        msg = data.get("message", "")
+                        logger.info(
+                            "%s/%s/%s [%s..%s]: %s",
+                            geo, sub_geo, agency, chunk_start, chunk_end,
+                            msg or "empty response",
+                        )
                     break
 
                 self.stats.successful += 1

@@ -12,9 +12,11 @@ from rich.table import Table
 
 from india_wris import __version__
 from india_wris.basins import MAJOR_BASINS, tributaries_for
+from india_wris.client import WrisClient
 from india_wris.collector import Collector
 from india_wris.config import Config
 from india_wris.datasets import DATASETS, get_dataset, list_datasets
+from india_wris.fixtures import TEST_FIXTURES
 from india_wris.locations import STATES_AND_UTS, districts_for
 from india_wris.progress import Progress
 
@@ -167,6 +169,78 @@ def list_basins_cmd() -> None:
         seeded = "✓" if tributaries_for(b) else " "
         console.print(f"  [{seeded}] {b}")
     console.print("\n[dim]No tributary seed data yet — pass --tributary NAME.[/dim]")
+
+
+@app.command("test-endpoints")
+def test_endpoints_cmd(
+    dataset: str = typer.Option(None, "--dataset", help="Probe one dataset slug only."),
+    verbose: bool = typer.Option(False, "--verbose", "-v"),
+) -> None:
+    """Probe each WRIS endpoint with a known-good fixture and report status.
+
+    Use this to verify your installation, network reachability, and which
+    endpoints currently have data. Each probe is a small (5-record) request.
+    """
+    _setup_logging(verbose)
+    cfg = Config.from_env()
+    client = WrisClient(cfg)
+
+    targets = [DATASETS[dataset]] if dataset else list(DATASETS.values())
+    if dataset and dataset not in DATASETS:
+        raise typer.BadParameter(f"Unknown dataset '{dataset}'.")
+
+    table = Table(title="Endpoint diagnostic")
+    table.add_column("Slug", style="cyan")
+    table.add_column("Status", style="bold")
+    table.add_column("Records", justify="right")
+    table.add_column("API message", style="dim")
+    table.add_column("Probe", style="dim")
+
+    ok = no_data = errored = skipped = 0
+    for ds in targets:
+        fx = TEST_FIXTURES.get(ds.slug)
+        if not fx:
+            table.add_row(ds.slug, "[yellow]SKIP[/yellow]", "-", "no fixture", "-")
+            skipped += 1
+            continue
+        geo, sub_geo, agency, days = fx
+        end = datetime.now()
+        start = end.replace(year=end.year - (days // 365)) if days >= 365 else end
+        params = {
+            ds.geo_field: geo,
+            ds.sub_geo_field: sub_geo,
+            "agencyName": agency,
+            "startdate": start.strftime("%Y-%m-%d"),
+            "enddate": end.strftime("%Y-%m-%d"),
+            "download": "false",
+            "page": 0,
+            "size": 5,
+        }
+        resp = client.post_dataset(ds.path, params)
+        probe_str = f"{geo}/{sub_geo}/{agency}"
+        if resp is None:
+            table.add_row(ds.slug, "[red]ERROR[/red]", "-", "HTTP failure", probe_str)
+            errored += 1
+        else:
+            records = resp.get("data") or []
+            msg = resp.get("message", "")
+            if records:
+                table.add_row(ds.slug, "[green]OK[/green]", str(len(records)), msg, probe_str)
+                ok += 1
+            else:
+                table.add_row(ds.slug, "[yellow]NO_DATA[/yellow]", "0", msg, probe_str)
+                no_data += 1
+
+    console.print(table)
+    console.print(
+        f"[green]OK:[/green] {ok}  "
+        f"[yellow]NO_DATA:[/yellow] {no_data}  "
+        f"[red]ERROR:[/red] {errored}  "
+        f"SKIP: {skipped}  "
+        f"TOTAL: {len(targets)}"
+    )
+    if errored:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":
