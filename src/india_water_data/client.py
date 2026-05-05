@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 import requests
 
-from india_wris.config import Config
+from india_water_data.config import Config
 
 logger = logging.getLogger(__name__)
 

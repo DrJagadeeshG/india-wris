@@ -1,4 +1,4 @@
-"""`wris` CLI entry point."""
+"""`iwd` CLI entry point."""
 
 from __future__ import annotations
 
@@ -10,18 +10,18 @@ from rich.console import Console
 from rich.logging import RichHandler
 from rich.table import Table
 
-from india_wris import __version__
-from india_wris.basins import MAJOR_BASINS, tributaries_for
-from india_wris.client import WrisClient
-from india_wris.collector import Collector
-from india_wris.config import Config
-from india_wris.datasets import DATASETS, get_dataset, list_datasets
-from india_wris.fixtures import TEST_FIXTURES
-from india_wris.locations import STATES_AND_UTS, districts_for
-from india_wris.progress import Progress
+from india_water_data import __version__
+from india_water_data.basins import MAJOR_BASINS, tributaries_for
+from india_water_data.client import WrisClient
+from india_water_data.collector import Collector
+from india_water_data.config import Config
+from india_water_data.datasets import DATASETS, get_dataset, list_datasets
+from india_water_data.fixtures import TEST_FIXTURES
+from india_water_data.locations import STATES_AND_UTS, districts_for
+from india_water_data.progress import Progress
 
 app = typer.Typer(
-    name="wris",
+    name="iwd",
     help="Python client + CLI for the India Water Resources Information System (WRIS).",
     no_args_is_help=True,
 )
@@ -40,7 +40,7 @@ def _setup_logging(verbose: bool) -> None:
 @app.command()
 def version() -> None:
     """Show version and exit."""
-    console.print(f"india-wris {__version__}")
+    console.print(f"india-water-data {__version__}")
 
 
 @app.command("list-datasets")
@@ -61,7 +61,7 @@ def list_datasets_cmd(
 
 @app.command()
 def collect(
-    dataset: str = typer.Argument(..., help="Dataset slug. Run `wris list-datasets`."),
+    dataset: str = typer.Argument(..., help="Dataset slug. Run `iwd list-datasets`."),
     state: str = typer.Option(None, "--state", help="State name (admin hierarchy)."),
     district: str = typer.Option(None, "--district", help="District name (admin)."),
     all_districts: bool = typer.Option(False, "--all-districts", help="Iterate every known district in --state."),
@@ -175,7 +175,7 @@ def list_basins_cmd() -> None:
 def ai_test_cmd() -> None:
     """Verify your AI provider/model/key are configured correctly."""
     try:
-        from india_wris.ai import AIClient
+        from india_water_data.ai import AIClient
         ai = AIClient()
         reply = ai.test()
         console.print(f"[green]OK[/green] — provider={ai.config.ai_provider} model={ai.config.ai_model}")
@@ -191,11 +191,11 @@ def resolve(
     no_ai: bool = typer.Option(False, "--no-ai", help="Skip AI fallback; alias/fuzzy only."),
     as_collect_args: bool = typer.Option(
         False, "--as-collect-args",
-        help="Print a `wris collect ...` shell command for the resolved query.",
+        help="Print a `iwd collect ...` shell command for the resolved query.",
     ),
 ) -> None:
     """Resolve a free-text query into exact WRIS parameters."""
-    from india_wris.resolver import resolve as resolve_fn
+    from india_water_data.resolver import resolve as resolve_fn
     try:
         rq = resolve_fn(text, use_ai=not no_ai)
     except Exception as exc:
@@ -205,12 +205,12 @@ def resolve(
     if as_collect_args:
         if rq.hierarchy == "admin":
             cmd = (
-                f'wris collect {rq.dataset_slug} '
+                f'iwd collect {rq.dataset_slug} '
                 f'--state "{rq.geo}" --district "{rq.sub_geo}"'
             )
         else:
             cmd = (
-                f'wris collect {rq.dataset_slug} '
+                f'iwd collect {rq.dataset_slug} '
                 f'--basin "{rq.geo}" --tributary "{rq.sub_geo}"'
             )
         if rq.start_date and rq.end_date:

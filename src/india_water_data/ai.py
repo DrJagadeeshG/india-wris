@@ -17,7 +17,7 @@ import logging
 import os
 from typing import Any
 
-from india_wris.config import Config
+from india_water_data.config import Config
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ class AIClient:
             import litellm  # noqa: F401
         except ImportError as exc:
             raise AIError(
-                "AI features require `pip install india-wris[ai]` "
+                "AI features require `pip install india-water-data[ai]` "
                 "(installs litellm + rapidfuzz)."
             ) from exc
         self._litellm = __import__("litellm")

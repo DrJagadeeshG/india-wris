@@ -1,7 +1,7 @@
 """Smoke tests — no live API calls."""
 
-from india_wris import DATASETS, get_dataset, list_datasets
-from india_wris.datasets import Dataset
+from india_water_data import DATASETS, get_dataset, list_datasets
+from india_water_data.datasets import Dataset
 
 
 def test_total_dataset_count():

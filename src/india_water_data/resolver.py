@@ -18,10 +18,10 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from typing import Literal
 
-from india_wris.aliases import resolve_district_alias, resolve_state_alias
-from india_wris.basins import MAJOR_BASINS
-from india_wris.datasets import DATASETS, Dataset
-from india_wris.locations import DISTRICTS, STATES_AND_UTS
+from india_water_data.aliases import resolve_district_alias, resolve_state_alias
+from india_water_data.basins import MAJOR_BASINS
+from india_water_data.datasets import DATASETS, Dataset
+from india_water_data.locations import DISTRICTS, STATES_AND_UTS
 
 logger = logging.getLogger(__name__)
 
@@ -207,7 +207,7 @@ def resolve(text: str, *, use_ai: bool = True) -> ResolvedQuery:
     needs_ai = use_ai and (ds is None or geo is None or sub_geo is None)
     if needs_ai:
         try:
-            from india_wris.ai import AIClient  # lazy import
+            from india_water_data.ai import AIClient  # lazy import
             ai = AIClient()
             payload = _ai_resolve(ai, text)
             ds = ds or DATASETS.get(payload.get("dataset_slug") or "")

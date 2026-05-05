@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DEFAULT_BASE_URL = "https://indiawris.gov.in"
-DEFAULT_USER_AGENT = "india-wris/0.1.0"
+DEFAULT_USER_AGENT = "india-water-data/0.1.0"
 
 
 @dataclass

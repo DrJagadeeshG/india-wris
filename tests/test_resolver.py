@@ -1,7 +1,7 @@
 """Resolver tests — fast path only (no live AI calls)."""
 
-from india_wris.aliases import resolve_district_alias, resolve_state_alias
-from india_wris.resolver import _detect_dataset, _detect_state, resolve
+from india_water_data.aliases import resolve_district_alias, resolve_state_alias
+from india_water_data.resolver import _detect_dataset, _detect_state, resolve
 
 
 def test_alias_district_bangalore_to_bengaluru():

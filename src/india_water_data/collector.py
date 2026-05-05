@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Iterable
 
-from india_wris.client import WrisClient
-from india_wris.config import Config
-from india_wris.datasets import Dataset
-from india_wris.progress import Progress
+from india_water_data.client import WrisClient
+from india_water_data.config import Config
+from india_water_data.datasets import Dataset
+from india_water_data.progress import Progress
 
 logger = logging.getLogger(__name__)
 

@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "india-wris"
+name = "india-water-data"
 version = "0.1.0"
 description = "Python client and CLI for the India Water Resources Information System (WRIS) API. Bring-your-own-key, all 27 datasets across admin and basin hierarchies."
 readme = "README.md"
@@ -42,12 +42,12 @@ dev = [
 ]
 
 [project.scripts]
-wris = "india_wris.cli:app"
+iwd = "india_water_data.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/DrJagadeeshG/india-wris"
-Repository = "https://github.com/DrJagadeeshG/india-wris"
-Issues = "https://github.com/DrJagadeeshG/india-wris/issues"
+Homepage = "https://github.com/DrJagadeeshG/india-water-data"
+Repository = "https://github.com/DrJagadeeshG/india-water-data"
+Issues = "https://github.com/DrJagadeeshG/india-water-data/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
