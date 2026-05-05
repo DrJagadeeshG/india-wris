@@ -70,6 +70,25 @@ iwd status
 
 JSON files land under `./data/raw/<dataset-slug>/<state>/` (or `./data/raw/<dataset-slug>/<basin>/` for basin hierarchy). Re-running the same command resumes — already-collected (location, agency, date-range) tuples are skipped.
 
+## Web dashboard (optional)
+
+A lightweight FastAPI + HTMX + Plotly dashboard ships in the `[ui]` extras.
+
+```bash
+pip install india-water-data[ui]
+iwd ui                       # opens http://localhost:8000 in your browser
+iwd ui --port 8765 --no-browser
+```
+
+What you get on a single page:
+
+- **AI resolve box** — type *"groundwater data for Bangalore"*; the picker auto-fills (uses the resolver from the AI section below; works without an AI key thanks to the alias dict).
+- **Cascading pickers** — pick a state, district list refreshes inline (HTMX, no page reload).
+- **One-click collect** — fires a single live API call to WRIS, renders an interactive Plotly time-series chart, an OpenStreetMap station map, and a downloadable raw-records table.
+- **Graceful empty states** — if WRIS returns "No data found", you see the API's own message in an amber callout instead of a blank screen.
+
+No JS framework, no build step, no separate frontend repo. ~700 lines of Python + HTML total. Runs entirely from `pip install`.
+
 ## AI features (optional)
 
 `india-water-data` ships with optional AI-assisted commands powered by [LiteLLM](https://github.com/BerriAI/litellm), which means **any provider works** — OpenAI, Anthropic Claude, Google Gemini, Groq, Mistral, Together, Cohere, Bedrock, Azure, or a local Ollama.
