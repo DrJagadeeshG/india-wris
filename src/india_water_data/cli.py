@@ -171,6 +171,40 @@ def list_basins_cmd() -> None:
     console.print("\n[dim]No tributary seed data yet — pass --tributary NAME.[/dim]")
 
 
+@app.command()
+def ui(
+    host: str = typer.Option("127.0.0.1", "--host"),
+    port: int = typer.Option(8000, "--port", "-p"),
+    no_browser: bool = typer.Option(False, "--no-browser", help="Don't auto-open the browser."),
+    reload: bool = typer.Option(False, "--reload", help="Auto-reload on code changes (dev only)."),
+) -> None:
+    """Launch the web dashboard at http://localhost:8000."""
+    try:
+        import uvicorn  # noqa: F401
+    except ImportError:
+        console.print(
+            "[red]The dashboard needs UI extras.[/red]\n"
+            'Install: [bold]pip install india-water-data[ui][/bold]'
+        )
+        raise typer.Exit(code=1)
+
+    url = f"http://{host}:{port}"
+    console.print(f"[green]Dashboard:[/green] {url}")
+    if not no_browser:
+        import threading
+        import webbrowser
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+
+    import uvicorn  # noqa: E402
+    uvicorn.run(
+        "india_water_data.ui.app:app",
+        host=host,
+        port=port,
+        reload=reload,
+        log_level="info",
+    )
+
+
 @app.command("ai-test")
 def ai_test_cmd() -> None:
     """Verify your AI provider/model/key are configured correctly."""

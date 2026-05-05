@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>India Water Data Dashboard</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .chart, .map { min-height: 380px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="bg-white border-b">
+    <div class="max-w-6xl mx-auto px-6 py-5 flex items-baseline gap-3">
+      <h1 class="text-2xl font-semibold tracking-tight">India Water Data</h1>
+      <span class="text-sm text-slate-500">all 27 WRIS endpoints, one place</span>
+      <a href="https://github.com/DrJagadeeshG/india-water-data"
+         class="ml-auto text-sm text-blue-600 hover:underline">GitHub</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 space-y-8">
+
+    <!-- AI Resolve box -->
+    <section class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <label class="text-sm font-medium text-blue-900 block mb-2">
+        Ask in natural language (uses AI if you've configured a key)
+      </label>
+      <form hx-post="/api/resolve" hx-target="#picker" hx-swap="outerHTML"
+            class="flex gap-2">
+        <input name="text" type="text"
+               placeholder='e.g. "rainfall in Pune last year" or "groundwater near Bangalore"'
+               class="flex-1 px-3 py-2 rounded border border-blue-300 bg-white">
+        <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+          Resolve →
+        </button>
+      </form>
+    </section>
+
+    <!-- Picker form -->
+    {% include "form.html" %}
+
+    <!-- Results -->
+    <section id="results" class="text-slate-500 italic">
+      <p>Pick a dataset and location, then click <b>Load</b>.</p>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-6 py-6 text-xs text-slate-400">
+    Data: <a href="https://indiawris.gov.in/" class="underline">India-WRIS</a> ·
+    AGPL-3.0 · Bring your own AI key (none required)
+  </footer>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<section id="picker" class="bg-white border rounded-lg p-5">
+  <form hx-post="/api/collect" hx-target="#results" hx-swap="innerHTML"
+        class="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+    <label class="block">
+      <span class="text-xs uppercase tracking-wide text-slate-500">Dataset</span>
+      <select name="dataset"
+              class="mt-1 block w-full border rounded px-2 py-2 bg-white">
+        {% for d in datasets %}
+          <option value="{{ d.slug }}"
+                  {% if d.slug == selected_dataset|default('groundwater-level') %}selected{% endif %}>
+            {{ d.name }} ({{ d.hierarchy }})
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="block">
+      <span class="text-xs uppercase tracking-wide text-slate-500">State (admin)</span>
+      <select name="state"
+              hx-get="/api/districts" hx-target="[name=district]"
+              hx-trigger="change" hx-include="[name=state]"
+              class="mt-1 block w-full border rounded px-2 py-2 bg-white">
+        <option value="">—</option>
+        {% for s in states %}
+          <option value="{{ s }}"
+                  {% if s == selected_state|default('Maharashtra') %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="block">
+      <span class="text-xs uppercase tracking-wide text-slate-500">District (admin)</span>
+      <select name="district"
+              class="mt-1 block w-full border rounded px-2 py-2 bg-white">
+        <option value="">—</option>
+        {% if selected_district %}
+          <option value="{{ selected_district }}" selected>{{ selected_district }}</option>
+        {% endif %}
+      </select>
+    </label>
+
+    <label class="block">
+      <span class="text-xs uppercase tracking-wide text-slate-500">Basin (basin only)</span>
+      <select name="basin"
+              class="mt-1 block w-full border rounded px-2 py-2 bg-white">
+        <option value="">—</option>
+        {% for b in basins %}
+          <option value="{{ b }}"
+                  {% if b == selected_basin %}selected{% endif %}>{{ b }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="block">
+      <span class="text-xs uppercase tracking-wide text-slate-500">Tributary (basin only)</span>
+      <input name="tributary" type="text"
+             value="{{ selected_tributary|default('') }}"
+             placeholder="e.g. Bhima"
+             class="mt-1 block w-full border rounded px-2 py-2 bg-white">
+    </label>
+
+    <label class="block">
+      <span class="text-xs uppercase tracking-wide text-slate-500">Agency override</span>
+      <input name="agency" type="text" placeholder="default: dataset's primary"
+             class="mt-1 block w-full border rounded px-2 py-2 bg-white">
+    </label>
+
+    <label class="block">
+      <span class="text-xs uppercase tracking-wide text-slate-500">From</span>
+      <input name="from" type="date" value="{{ default_from }}"
+             class="mt-1 block w-full border rounded px-2 py-2 bg-white">
+    </label>
+
+    <label class="block">
+      <span class="text-xs uppercase tracking-wide text-slate-500">To</span>
+      <input name="to" type="date" value="{{ default_to }}"
+             class="mt-1 block w-full border rounded px-2 py-2 bg-white">
+    </label>
+
+    <div class="flex items-end">
+      <button class="w-full bg-slate-900 hover:bg-slate-700 text-white px-4 py-2 rounded">
+        Load →
+      </button>
+    </div>
+  </form>
+
+  {% if resolve_notes %}
+    <p class="mt-3 text-xs text-blue-700">
+      Resolved (confidence: {{ resolve_confidence }}). {{ resolve_notes }}
+    </p>
+  {% endif %}
+</section>

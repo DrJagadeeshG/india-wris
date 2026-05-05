@@ -1,0 +1,85 @@
+<div>
+  <div class="flex items-baseline gap-3">
+    <h2 class="text-lg font-semibold">{{ dataset_name }}</h2>
+    <span class="text-slate-500 text-sm">{{ geo }} / {{ sub_geo }} · {{ agency }} · {{ from_date }} → {{ to_date }}</span>
+  </div>
+
+  {% if total_records == 0 %}
+    <div class="mt-4 bg-amber-50 border border-amber-200 text-amber-900 rounded p-4">
+      <p class="font-medium">No data returned</p>
+      <p class="text-sm mt-1">{{ api_message or "The WRIS API returned an empty result for this combination." }}</p>
+      <p class="text-xs mt-2 text-amber-700">
+        Try a different agency, a different state/district, or a wider date range.
+        See <code>iwd test-endpoints</code> for combinations known to work.
+      </p>
+    </div>
+  {% else %}
+    <p class="mt-1 text-sm text-slate-600">
+      <b>{{ total_records }}</b> records returned ({{ records|length }} shown in table).
+    </p>
+
+    <!-- Time series chart -->
+    <div id="chart" class="chart mt-6 bg-white border rounded-lg p-2"></div>
+
+    <!-- Station map -->
+    {% if station_points %}
+      <div id="map" class="map mt-4 bg-white border rounded-lg p-2"></div>
+    {% endif %}
+
+    <!-- Records table -->
+    <details class="mt-4">
+      <summary class="cursor-pointer text-sm text-slate-700 hover:text-slate-900">
+        View raw records (first {{ records|length }})
+      </summary>
+      <div class="mt-2 overflow-x-auto rounded border bg-white">
+        <table class="w-full text-xs">
+          <thead class="bg-slate-100 text-slate-600">
+            <tr>
+              {% for k in records[0].keys() %}
+                <th class="text-left px-2 py-1 font-medium">{{ k }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+              <tr class="border-t">
+                {% for v in r.values() %}
+                  <td class="px-2 py-1">{{ v }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <script>
+      Plotly.newPlot('chart', {{ chart_traces|tojson }}, {
+        margin: {t: 20, r: 20, b: 40, l: 50},
+        xaxis: {title: 'time'},
+        yaxis: {title: 'value'},
+        hovermode: 'closest',
+        legend: {orientation: 'h', y: -0.2}
+      }, {responsive: true});
+
+      {% if station_points %}
+        const stations = {{ station_points|tojson }};
+        const lats = stations.map(s => s.lat);
+        const lons = stations.map(s => s.lon);
+        const labels = stations.map(s => s.name + (s.code ? ' (' + s.code + ')' : ''));
+        Plotly.newPlot('map', [{
+          type: 'scattermapbox',
+          lat: lats, lon: lons,
+          text: labels,
+          mode: 'markers',
+          marker: {size: 9, color: '#2563eb'}
+        }], {
+          mapbox: {style: 'open-street-map', zoom: 5,
+                   center: {lat: lats.reduce((a,b)=>a+b,0)/lats.length,
+                            lon: lons.reduce((a,b)=>a+b,0)/lons.length}},
+          margin: {t: 0, r: 0, b: 0, l: 0}
+        }, {responsive: true});
+      {% endif %}
+    </script>
+  {% endif %}
+</div>
